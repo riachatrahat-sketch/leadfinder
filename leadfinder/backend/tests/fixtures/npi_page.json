@@ -1,0 +1,10 @@
+{"result_count": 3, "results": [
+  {"number": "1234567890", "enumeration_type": "NPI-2", "basic": {"organization_name": "BRIGHT SMILE DENTAL PLLC", "status": "A", "authorized_official_first_name": "JANE", "authorized_official_last_name": "LEE"},
+   "addresses": [{"address_purpose": "MAILING", "address_1": "PO BOX 1", "city": "AUSTIN", "state": "TX", "postal_code": "787010000", "telephone_number": "512-555-9999"},
+                 {"address_purpose": "LOCATION", "address_1": "100 CONGRESS AVE", "city": "AUSTIN", "state": "TX", "postal_code": "787011234", "country_code": "US", "telephone_number": "512-555-0101"}],
+   "taxonomies": [{"code": "1223G0001X", "desc": "Dentist, General Practice", "primary": true, "license": "TX123"}]},
+  {"number": "1987654321", "enumeration_type": "NPI-1", "basic": {"first_name": "MARIA", "last_name": "GARCIA", "credential": "DDS", "status": "A"},
+   "addresses": [{"address_purpose": "LOCATION", "address_1": "500 OAK ST", "address_2": "STE 2", "city": "AUSTIN", "state": "TX", "postal_code": "78702", "country_code": "US", "telephone_number": "512-555-0777"}],
+   "taxonomies": [{"code": "1223G0001X", "desc": "Dentist, General Practice", "primary": true}]},
+  {"number": "1111111111", "enumeration_type": "NPI-1", "basic": {"first_name": "OLD", "last_name": "RECORD", "status": "D"}, "addresses": [], "taxonomies": []}
+]}

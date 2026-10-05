@@ -1,0 +1,4 @@
+[
+  {"title": "Bright Smile Dental", "placeId": "ChIJ_bright", "categoryName": "Dentist", "address": "100 Congress Ave, Austin, TX 78701", "city": "Austin", "state": "Texas", "postalCode": "78701", "countryCode": "US", "phone": "(512) 555-0101", "website": "https://brightsmileaustin.com", "totalScore": 4.8, "reviewsCount": 215, "location": {"lat": 30.26, "lng": -97.74}, "url": "https://www.google.com/maps/place/bright", "emails": ["dr.lee@brightsmileaustin.com"]},
+  {"title": "Gone Dental", "placeId": "ChIJ_gone", "permanentlyClosed": true}
+]

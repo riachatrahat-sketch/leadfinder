@@ -1,0 +1,7 @@
+{"id": "a1b2", "status": "Success", "data": [[
+  {"name": "Bright Smile Dental", "place_id": "ChIJ_bright", "google_id": "0x1:0x2", "full_address": "100 Congress Ave, Austin, TX 78701", "city": "Austin", "state": "Texas", "postal_code": "78701", "country_code": "US", "phone": "+1 512-555-0101", "site": "https://www.brightsmileaustin.com/", "category": "Dentist", "type": "Dentist", "rating": 4.8, "reviews": 212, "latitude": 30.26, "longitude": -97.74, "business_status": "OPERATIONAL", "location_link": "https://www.google.com/maps/place/?q=place_id:ChIJ_bright", "email_1": "Hello@BrightSmileAustin.com"},
+  {"name": "Lake Austin Family Dentistry, PLLC", "place_id": "ChIJ_lake", "full_address": "2200 Lake Austin Blvd, Austin, TX 78703", "city": "Austin", "state": "Texas", "postal_code": "78703", "country_code": "US", "phone": "(512) 555-0199", "site": "lakeaustindental.com", "category": "Dentist", "rating": 4.3, "reviews": 41, "business_status": "OPERATIONAL"},
+  {"name": "Closed Teeth Co", "place_id": "ChIJ_closed", "phone": "512-555-0000", "business_status": "CLOSED_PERMANENTLY"},
+  {"name": "Smile Chain Dental", "place_id": "ChIJ_chain1", "city": "Austin", "postal_code": "78704", "phone": "512-555-0301", "site": "https://smilechain.com/austin", "category": "Dentist", "rating": 3.9, "reviews": 8},
+  {"name": "Smile Chain Dental", "place_id": "ChIJ_chain2", "city": "Austin", "postal_code": "78745", "phone": "512-555-0302", "site": "https://smilechain.com/south", "category": "Dentist", "rating": 4.1, "reviews": 19}
+]]}
