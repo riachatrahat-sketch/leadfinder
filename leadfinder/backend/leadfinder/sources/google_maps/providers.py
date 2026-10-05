@@ -177,21 +177,42 @@ class OutscraperProvider(GoogleMapsProvider):
 
 
 class ApifyProvider(GoogleMapsProvider):
-    """Apify actor `compass/crawler-google-places`, run synchronously."""
+    """Apify actor `compass/crawler-google-places`.
+
+    Starts a run, waits for it with long polling (no 5-minute sync limit), then
+    reads the run's dataset page by page. The token goes in the Authorization
+    header so it never appears in URLs or logs.
+    """
 
     name = "apify"
     BASE_URL = "https://api.apify.com/v2"
+    FINISHED = {"SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT"}
+    PAGE_SIZE = 100
 
     def __init__(self, session, token: str, actor_id: str = "compass~crawler-google-places",
-                 scrape_contacts: bool = False, timeout: float = 330.0):
+                 scrape_contacts: bool = False, timeout: float = 60.0, max_wait: float = 1800.0,
+                 sleep=time.sleep):
         self.session = session
         self.token = token
         self.actor_id = actor_id
         self.scrape_contacts = scrape_contacts
-        self.timeout = timeout
+        self.timeout = timeout          # per HTTP request
+        self.max_wait = max_wait        # whole run
+        self._sleep = sleep
 
     def is_configured(self) -> bool:
         return bool(self.token)
+
+    def _headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self.token}"}
+
+    def _json(self, resp, what: str) -> Any:
+        if resp.status_code >= 400:
+            raise SourceError(f"Apify {what} HTTP {resp.status_code}: {resp.text[:300]}")
+        try:
+            return resp.json()
+        except ValueError as exc:
+            raise SourceError(f"Apify {what}: invalid JSON") from exc
 
     def fetch(self, query: SearchQuery) -> Iterator[LeadCandidate]:
         if not self.is_configured():
@@ -204,21 +225,46 @@ class ApifyProvider(GoogleMapsProvider):
             "scrapeContacts": self.scrape_contacts,
             "skipClosedPlaces": True,
         }
-        url = f"{self.BASE_URL}/acts/{self.actor_id}/run-sync-get-dataset-items"
-        resp = self.session.post(url, params={"token": self.token}, json=body, timeout=self.timeout)
-        if resp.status_code >= 400:
-            raise SourceError(f"Apify HTTP {resp.status_code}: {resp.text[:300]}")
-        try:
-            items = resp.json()
-        except ValueError as exc:
-            raise SourceError("Apify returned invalid JSON") from exc
-        if not isinstance(items, list):
-            raise SourceError(f"Unexpected Apify response: {str(items)[:300]}")
-        for item in items:
-            if isinstance(item, dict):
-                candidate = self.map_item(item)
-                if candidate:
-                    yield candidate
+        started = self._json(self.session.post(
+            f"{self.BASE_URL}/acts/{self.actor_id}/runs", params={"timeout": int(self.max_wait)},
+            json=body, headers=self._headers(), timeout=self.timeout), "start run")
+        run = (started or {}).get("data") or {}
+        run_id, dataset_id = run.get("id"), run.get("defaultDatasetId")
+        if not run_id or not dataset_id:
+            raise SourceError(f"Unexpected Apify response: {str(started)[:300]}")
+
+        deadline = time.monotonic() + self.max_wait
+        status = run.get("status")
+        while status not in self.FINISHED:
+            if time.monotonic() > deadline:
+                raise SourceError(f"Apify run {run_id} did not finish in {int(self.max_wait)} s")
+            polled = self._json(self.session.get(
+                f"{self.BASE_URL}/actor-runs/{run_id}", params={"waitForFinish": 60},
+                headers=self._headers(), timeout=self.timeout + 60), "run status")
+            status = ((polled or {}).get("data") or {}).get("status")
+            if status not in self.FINISHED:
+                self._sleep(2)
+        if status != "SUCCEEDED":
+            # A timed-out or aborted run may still have usable items; a failed one usually not.
+            if status == "FAILED":
+                raise SourceError(f"Apify run {run_id} {status}")
+
+        offset = 0
+        while True:
+            items = self._json(self.session.get(
+                f"{self.BASE_URL}/datasets/{dataset_id}/items",
+                params={"clean": "true", "format": "json", "offset": offset, "limit": self.PAGE_SIZE},
+                headers=self._headers(), timeout=self.timeout), "dataset")
+            if not isinstance(items, list):
+                raise SourceError(f"Unexpected Apify dataset response: {str(items)[:300]}")
+            for item in items:
+                if isinstance(item, dict):
+                    candidate = self.map_item(item)
+                    if candidate:
+                        yield candidate
+            if len(items) < self.PAGE_SIZE:
+                return
+            offset += self.PAGE_SIZE
 
     @staticmethod
     def map_item(item: dict[str, Any]) -> LeadCandidate | None:
